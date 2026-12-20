@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TEST – Solutions aqueuses | fblainprof</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--tx:#1c2333;--mut:#5b6478;--pri:#0b5ed7;--bd:#d9deea;--ok:#157347;--okbg:#e3f4ea;--ko:#b42318;--kobg:#fde8e6}
+@media (prefers-color-scheme:dark){:root{--bg:#12151c;--card:#1b2030;--tx:#e8ebf3;--mut:#9aa3b8;--pri:#6ea8fe;--bd:#2d3550;--ok:#75d19b;--okbg:#14301f;--ko:#ff8a80;--kobg:#3a1a1a;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:1.6rem;margin:.2em 0;color:var(--pri)}
+.sub{color:var(--mut);margin:0 0 12px;font-weight:700}
+.credit{text-align:center;font-size:.8rem;color:var(--mut);margin:8px 0 12px}
+.q{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin:14px 0}
+.q h2{font-size:1.02rem;margin:0 0 10px;display:flex;gap:10px;align-items:flex-start}
+.n{background:var(--pri);color:var(--card);border-radius:8px;padding:0 9px;font-weight:700;flex:none}
+label.opt{display:block;padding:10px 12px;border:1px solid var(--bd);border-radius:8px;margin:7px 0;cursor:pointer}
+label.opt:has(input:checked){border-color:var(--pri);background:rgba(11,94,215,.1)}
+label.opt input{margin-right:8px}
+button{font:inherit;font-weight:700;background:var(--pri);color:var(--card);border:0;border-radius:10px;padding:12px 24px;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.sec{background:transparent;color:var(--pri);border:1px solid var(--pri)}
+button.val{background:var(--ok);color:#fff}
+.bar{display:flex;gap:10px;justify-content:flex-end;margin:12px 0}
+#qbar{height:6px;border-radius:3px;background:var(--bd);overflow:hidden;margin:0 0 6px}
+#qbar i{display:block;height:100%;width:0;background:var(--pri);transition:width .25s}
+input[type=text],select{width:100%;font:inherit;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.banner{border-radius:16px;text-align:center;color:#fff;padding:clamp(20px,4vw,30px) clamp(12px,3vw,24px);margin:16px 0;box-shadow:0 4px 20px rgba(0,0,0,.15)}
+.banner h2{margin:0 0 12px;font-size:clamp(1.2rem,3.2vw,1.6rem)}
+#codebox{background:#0b5ed7}
+#rulebox{background:#ea580c}
+#rulebox ul{list-style:none;margin:0 auto 18px;padding:0;width:fit-content;text-align:left;font-size:1.1rem;line-height:1.9}
+#rulebox button{background:#fff;color:#ea580c}
+.codegrp{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.codegrp input{max-width:220px;text-align:center;font-weight:700;font-size:1.2rem;letter-spacing:2px;text-transform:uppercase;color:#000;background:#fff;border:0}
+.codegrp button{background:#fff;color:#0b5ed7}
+.msg{margin-top:10px;padding:8px 10px;border-radius:8px;background:var(--kobg);color:var(--ko);font-size:.92rem}
+#score{font-size:1.8rem;font-weight:800;text-align:center;background:#ffb703;color:#3d2600;border-radius:16px;padding:18px;margin:14px 0}
+.rec{border-left:5px solid var(--bd)}
+.rec.ok{border-left-color:var(--ok)}.rec.ko{border-left-color:var(--ko)}
+.rec p{margin:4px 0;font-size:.95rem}
+.good{color:var(--ok);font-weight:700}.bad{color:var(--ko);font-weight:700}
+.tts{flex:none;width:34px;height:34px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:transparent;color:var(--pri);border:1px solid var(--pri);border-radius:50%;font-size:1rem}
+.tts.sm{width:30px;height:30px;font-size:.85rem}
+.tts.on{background:var(--pri);color:var(--card)}
+.q h2 .txt{flex:1;min-width:0;overflow-wrap:anywhere}
+.optrow{display:flex;align-items:center;gap:8px}.optrow label.opt{flex:1;margin:7px 0}
+#calc{position:fixed;right:16px;bottom:16px;width:280px;z-index:50;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.3);padding:10px}
+#calc .ch{display:flex;justify-content:space-between;align-items:center;font-weight:700;margin-bottom:6px}
+#calc .ch button{padding:2px 10px;background:transparent;color:var(--tx);border:1px solid var(--bd)}
+#cdisp{min-height:2.6em;padding:6px 10px;border:2px solid var(--bd);border-radius:10px;background:var(--bg);text-align:right;font:700 1.25rem/1.3 ui-monospace,Consolas,monospace;word-break:break-all}
+#ckeys{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+#ckeys button{padding:10px 0;font-size:1.1rem;background:var(--bg);color:var(--tx);border:1px solid var(--bd)}
+#ckeys button.op{background:var(--pri);color:var(--card)}#ckeys button.eq{background:var(--ok);color:#fff}
+@media (max-width:600px){#calc{left:10px;right:10px;bottom:10px;width:auto}body.calc-open{padding-bottom:360px}}
+@media print{.tts,#calc{display:none!important}}
+#toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);max-width:min(92vw,520px);z-index:100;background:var(--kobg);color:var(--ko);border:1px solid var(--ko);border-radius:10px;padding:10px 14px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#pdfLink{display:block;text-align:center;margin:8px 0;font-weight:700}
+.fig{margin:6px auto 12px;max-width:300px;color:var(--tx)}.fig svg{display:block;width:100%;height:auto}
+[hidden]{display:none!important}
+@media print{.bar,button,.credit{display:none!important}body{background:#fff;color:#000}.q{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+  <h1>TEST – Solutions aqueuses</h1>
+  <p class="sub" id="subtitle">Seconde · 10 questions tirées au hasard</p>
+
+  <!-- 1. Code d'accès -->
+  <div id="codebox" class="banner">
+    <h2>🔑 Code d’accès</h2>
+    <div class="codegrp">
+      <input type="text" id="codeIn" placeholder="CODE D'ACCÈS" autocomplete="off" autocapitalize="characters">
+      <button type="button" id="codeBtn">Valider</button>
+    </div>
+    <div class="msg" id="codeMsg" hidden>Code incorrect.</div>
+  </div>
+
+  <!-- 2. Identité -->
+  <div id="ident" class="q" hidden>
+    <div class="grid">
+      <label>NOM<br><input type="text" id="nom" autocomplete="family-name"></label>
+      <label>PRÉNOM<br><input type="text" id="prenom" autocomplete="given-name"></label>
+      <label>CLASSE<br>
+        <select id="classe"><option value="">— Choisir —</option>
+          <option>2nde 1</option><option>2nde 2</option><option>2nde 3</option><option>2nde 4</option>
+          <option>2nde 5</option><option>2nde 6</option><option>2nde 7</option><option>2nde 8</option>
+        </select>
+      </label>
+    </div>
+    <div class="msg" id="idmsg" hidden>Renseigne ton NOM, ton PRÉNOM et ta classe avant de continuer.</div>
+    <div class="bar"><button type="button" id="idBtn">Continuer</button></div>
+  </div>
+
+  <!-- 3. Barème -->
+  <div id="rulebox" class="banner" hidden>
+    <h2>📏 Barème du test</h2>
+    <ul><li>✔ Bonne réponse : +1 point</li><li>✘ Mauvaise réponse : −0,25 point</li><li>– Pas de réponse : 0 point</li></ul>
+    <button type="button" id="rulesBtn">Commencer le test</button>
+  </div>
+
+  <!-- 4. Test -->
+  <div id="test" hidden>
+    <div id="qbar"><i></i></div>
+    <div id="quiz"></div>
+    <div class="bar"><button type="button" id="nextBtn">Question suivante</button><button type="button" id="valBtn" class="val" hidden>Valider le test</button></div>
+  </div>
+
+  <!-- 5. Résultats -->
+  <div id="end" hidden>
+    <div id="score"></div>
+    <div class="bar" style="justify-content:center;flex-wrap:wrap"><button type="button" id="sendBtn" class="val">📧 Envoyer ma copie à l’enseignant</button><button type="button" id="pdfBtn" class="sec">📄 Télécharger le PDF</button><button type="button" id="prtBtn" class="sec">🖨️ Imprimer</button><button type="button" id="cpBtn" class="sec">📋 Copier le compte rendu</button></div>
+    <p id="sendMsg" class="msg" style="text-align:center" hidden></p>
+    <a id="pdfLink" hidden>📂 Si rien ne se télécharge : clique ici pour ouvrir le PDF</a>
+    <div id="recap"></div>
+  </div>
+
+  <div id="toast" hidden></div>
+  <div id="calc" hidden>
+    <div class="ch"><span>🧮 Calculatrice</span><button type="button" id="calcX" aria-label="Fermer">✕</button></div>
+    <div id="cdisp">0</div>
+    <div id="ckeys"></div>
+  </div>
+
+  <p class="credit">By fblainprof</p>
+</main>
+
+<script>
+// ===== Réglages =====
+const CODE_B64 = "U09MVVRJT04yNg==";   // code d'accès (encodé) : SOLUTION26
+const NB_QUESTIONS = 10, PENALTY = 0.25;
+const MAIL = "fblainprof@gmail.com";   // destinataire des copies
+const ENDPOINT = "";   // URL du service d'envoi automatique (Google Apps Script) : voir explications. Vide = envoi via le téléphone / la messagerie de l'élève
+
+// ===== Banque de 30 questions : [énoncé, [4 propositions], index de la bonne réponse] =====
+const BANK = [
+ // --- Verrerie (5) ---
+ ["Quelle verrerie permet de prélever avec précision un volume de solution ?", ["La pipette jaugée","Le bécher","L’erlenmeyer","Le verre à pied"],0],
+ ["Quelle verrerie permet de préparer précisément un volume donné de solution ?", ["La fiole jaugée","Le bécher","Le tube à essais","L’erlenmeyer"],0],
+ ["Parmi ces récipients, lequel est le moins précis pour mesurer un volume ?", ["Le bécher","La fiole jaugée","La pipette jaugée","La burette graduée"],0],
+ ["Lors de la préparation d’une solution dans une fiole jaugée, on complète avec de l’eau distillée :", ["jusqu’au trait de jauge","jusqu’au goulot de la fiole","jusqu’à la moitié de la fiole","sans tenir compte du trait"],0],
+ ["Pour prélever 10,0 mL de solution mère lors d’une dilution, on utilise de préférence :", ["une pipette jaugée de 10,0 mL munie d’une propipette","un bécher de 100 mL","un erlenmeyer de 50 mL","un verre doseur de cuisine"],0,0,'pipette'],
+ // --- Solvant (3) ---
+ ["Dans une solution aqueuse de sucre, le solvant est :", ["l’eau","le sucre","le glucose","l’air dissous"],0],
+ ["Le solvant est :", ["l’espèce chimique, majoritaire, qui dissout le soluté","l’espèce chimique dissoute","le solide qui reste au fond du récipient","le mélange obtenu après dissolution"],0],
+ ["Dans la teinture d’iode, le diiode est dissous dans l’éthanol. Le solvant est :", ["l’éthanol","le diiode","l’eau","l’iode solide"],0],
+ // --- Soluté (4) ---
+ ["L’espèce chimique dissoute dans un solvant s’appelle :", ["le soluté","le solvant","le précipité","le mélange"],0],
+ ["Dans une eau salée, le soluté est :", ["le chlorure de sodium","l’eau","le dioxygène","l’éprouvette"],0],
+ ["Un soluté peut être :", ["un solide, un liquide ou un gaz","uniquement un solide","uniquement un liquide","uniquement un gaz"],0],
+ ["Dans une boisson gazeuse, le dioxyde de carbone dissous est :", ["un soluté","le solvant","un précipité","un catalyseur"],0],
+ // --- Dissolution (5) ---
+ ["Lors de la dissolution du chlorure de sodium NaCl dans l’eau, il se forme :", ["des ions Na⁺ et Cl⁻","des molécules NaCl dispersées","du sodium métallique et du dichlore","des ions Na²⁺ et Cl²⁻"],0],
+ ["Lors de la dissolution du sucre dans l’eau, le sucre semble disparaître car :", ["ses molécules se dispersent entre les molécules d’eau","il se transforme en eau","il s’évapore","il se transforme en ions"],0],
+ ["Après la dissolution complète d’un soluté dans un solvant, on obtient :", ["un mélange homogène (une seule phase)","un mélange hétérogène","un dépôt solide au fond","deux liquides qui ne se mélangent pas"],0],
+ ["Une solution saturée est une solution :", ["qui ne peut plus dissoudre de soluté (le solide en excès se dépose)","très diluée","qui contient uniquement du solvant","toujours colorée"],0],
+ ["La solubilité d’un soluté dans un solvant est :", ["la masse maximale de soluté que l’on peut dissoudre par litre de solution","la masse de solvant nécessaire pour tout évaporer","le volume d’eau absorbé par le soluté","la concentration d’une solution diluée"],0],
+ // --- Dilution (5) ---
+ ["Diluer une solution, c’est :", ["ajouter du solvant pour diminuer sa concentration","ajouter du soluté pour augmenter sa concentration","évaporer le solvant","chauffer la solution"],0],
+ ["Le facteur de dilution F est égal à :", ["concentration de la solution mère / concentration de la solution fille","concentration de la solution fille / concentration de la solution mère","volume de la solution mère × volume de la solution fille","masse de la solution mère / volume d’eau ajouté"],0],
+ ["On veut diluer 10 fois 20 mL de solution mère. Le volume de la solution fille est :", ["200 mL","2 mL","180 mL","10 mL"],0,1],
+ ["Une solution mère de concentration 40 g·L⁻¹ est diluée 4 fois. La concentration de la solution fille est :", ["10 g·L⁻¹","160 g·L⁻¹","36 g·L⁻¹","44 g·L⁻¹"],0,1],
+ ["Lors d’une dilution, ce qui se conserve est :", ["la masse de soluté prélevée dans la solution mère","la concentration de la solution","le volume de la solution","la couleur de la solution"],0],
+ // --- Échelle de teintes (4) ---
+ ["Une échelle de teintes permet d’estimer la concentration d’une solution colorée en :", ["comparant sa couleur à celles de solutions de concentrations connues","mesurant sa masse volumique","la chauffant jusqu’à évaporation","comptant ses ions un par un"],0],
+ ["Les solutions d’une échelle de teintes ont :", ["des concentrations connues et différentes","la même concentration","des solutés tous différents","des concentrations inconnues"],0],
+ ["Pour comparer correctement les teintes, on utilise :", ["des tubes à essais identiques, observés sur fond blanc","des récipients de tailles différentes","des tubes de couleurs différentes","un fond sombre et un éclairage variable"],0],
+ ["La teinte d’une solution inconnue se situe entre celles de deux solutions de concentrations 0,20 g·L⁻¹ et 0,40 g·L⁻¹. Sa concentration est :", ["comprise entre 0,20 et 0,40 g·L⁻¹","inférieure à 0,20 g·L⁻¹","supérieure à 0,40 g·L⁻¹","exactement 0,60 g·L⁻¹"],0,0,'teintes'],
+ // --- Concentration en masse (4) ---
+ ["La concentration en masse d’un soluté s’exprime :", ["t = m / V","t = V / m","t = m × V","t = n / V"],0],
+ ["Une unité usuelle de la concentration en masse est :", ["g·L⁻¹","mol·L⁻¹","g·mol⁻¹","L·g⁻¹"],0],
+ ["On dissout 5,0 g de sucre dans 250 mL de solution. La concentration en masse est :", ["20 g·L⁻¹","1,25 g·L⁻¹","0,020 g·L⁻¹","50 g·L⁻¹"],0,1,'fiole250'],
+ ["Quelle masse de soluté faut-il peser pour préparer 500 mL de solution à 10 g·L⁻¹ ?", ["5,0 g","20 g","50 g","0,50 g"],0,1],
+ // --- Verrerie (+4) ---
+ ["Sur une fiole jaugée de 100,0 mL, le trait de jauge indique que :", ["le volume de solution est de 100,0 mL quand le bas du ménisque affleure le trait","la fiole est pleine quand le liquide touche le bouchon","le volume est de 100,0 mL quel que soit le niveau du liquide","la fiole peut aller au four"],0,0,'fiole100'],
+ ["Pour ajuster le niveau au trait de jauge d’une fiole jaugée, on termine goutte à goutte avec :", ["une pissette d’eau distillée ou une pipette simple","une éprouvette de 250 mL","un grand bécher","un entonnoir"],0,0,'fiole'],
+ ["Pour lire correctement un volume dans une verrerie graduée, on place l’œil :", ["à la hauteur du ménisque, en lisant le bas du ménisque","au-dessus de la verrerie, en regardant de haut","en dessous de la verrerie","n’importe où, la lecture est identique"],0,0,'menisque'],
+ ["La propipette est utilisée pour :", ["aspirer le liquide dans la pipette sans pipeter avec la bouche","peser le soluté","chauffer la solution","agiter la fiole jaugée"],0,0,'pipette'],
+ // --- Solvant (+2) ---
+ ["Parmi ces espèces, laquelle est un solvant ?", ["l’éthanol","le chlorure de sodium","le sulfate de cuivre solide","le diiode solide"],0],
+ ["On dissout du sulfate de cuivre dans de l’eau. Le solvant est :", ["l’eau","le sulfate de cuivre","les ions cuivre","le dioxygène"],0],
+ // --- Soluté (+2) ---
+ ["On dissout du sulfate de cuivre dans de l’eau. Le soluté est :", ["le sulfate de cuivre","l’eau","le bécher","l’air"],0],
+ ["Dans la teinture d’iode (diiode dissous dans l’éthanol), le soluté est :", ["le diiode","l’éthanol","l’eau","le flacon"],0],
+ // --- Dissolution (+3) ---
+ ["Une solution aqueuse de chlorure de sodium est :", ["électriquement neutre","chargée positivement","chargée négativement","formée uniquement de molécules NaCl"],0],
+ ["Une solution aqueuse de chlorure de sodium conduit le courant électrique car elle contient :", ["des ions mobiles","des électrons libres","des atomes de sodium","des molécules de NaCl"],0],
+ ["La solubilité du sel dans l’eau est d’environ 360 g·L⁻¹ à 20 °C. Peut-on dissoudre 50 g de sel dans 100 mL d’eau ?", ["Non : 500 g·L⁻¹ dépasse la solubilité","Oui : 50 g est inférieur à 360 g","Oui : la solubilité n’a pas de limite","Non : le sel ne se dissout pas dans l’eau"],0,1],
+ // --- Dilution (+4) ---
+ ["Pour préparer 100 mL de solution diluée 5 fois, il faut prélever de la solution mère :", ["20 mL","5 mL","500 mL","95 mL"],0,1,'dilution'],
+ ["Une solution de concentration 10 g·L⁻¹ est diluée 2 fois. Sa concentration devient :", ["5 g·L⁻¹","20 g·L⁻¹","8 g·L⁻¹","12 g·L⁻¹"],0,1],
+ ["On dilue 20 fois une solution en prélevant 5,0 mL de solution mère. Le volume de la solution fille est :", ["100 mL","25 mL","15 mL","0,25 mL"],0,1,'dilution'],
+ ["Après avoir versé la solution mère prélevée dans la fiole jaugée, on :", ["complète avec de l’eau distillée jusqu’au trait de jauge, puis on agite","ajoute du soluté solide","chauffe la fiole jusqu’à ébullition","complète avec de la solution mère"],0,0,'dilution'],
+ // --- Échelle de teintes (+2) ---
+ ["Une échelle de teintes ne peut être utilisée que si la solution étudiée est :", ["colorée","incolore","saturée","gazeuse"],0],
+ ["Pour une solution colorée, plus la teinte est foncée, plus la concentration est :", ["grande","petite","nulle","impossible à comparer"],0,0,'teintes'],
+ // --- Concentration en masse (+3) ---
+ ["Une solution contient 12 g de soluté dans 2,0 L de solution. Sa concentration en masse est :", ["6,0 g·L⁻¹","24 g·L⁻¹","0,17 g·L⁻¹","10 g·L⁻¹"],0,1],
+ ["Quelle masse de soluté contiennent 250 mL de solution à 8,0 g·L⁻¹ ?", ["2,0 g","32 g","0,032 g","8,25 g"],0,1],
+ ["On dispose de 3,0 g de soluté. Pour obtenir une solution à 15 g·L⁻¹, il faut un volume de solution de :", ["0,20 L","5,0 L","45 L","0,050 L"],0,1]
+];
+
+// ===== Outils =====
+const $ = id => document.getElementById(id);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const fmt = x => (Math.round(x * 100) / 100).toString().replace('.', ',');
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const show = id => { ['codebox','ident','rulebox','test','end'].forEach(x => $(x).hidden = x !== id); };
+
+// ===== Schémas (SVG intégrés) =====
+const BLEU = '#4aa3df';
+const svg = (w, h, b, l) => `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${l}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${b}</svg>`;
+const tx = (x, y, t, a = 'middle', fs = 12) => `<text x="${x}" y="${y}" text-anchor="${a}" font-size="${fs}" fill="currentColor" stroke="none" font-family="system-ui,sans-serif">${t}</text>`;
+const fiole = vol => svg(240, 200,
+  `<path d="M70 50V85C20 100 10 170 40 185H120C150 170 140 100 90 85V50Z" fill="${BLEU}" fill-opacity=".45" stroke="none"/><path d="M70 8V85C20 100 10 170 40 185H120C150 170 140 100 90 85V8"/><path d="M64 8H96"/><path d="M62 50H98" stroke="#d62828" stroke-width="3"/>` + tx(106, 54, 'trait de jauge', 'start') + (vol ? tx(80, 150, vol, 'middle', 13) : ''), 'Fiole jaugée');
+const menisque = () => { let g = ''; for (let i = 0; i < 8; i++) g += `<path d="M80 ${30 + i * 20}h${i % 2 ? 8 : 14}"/>`;
+  return svg(240, 200, `<path d="M80 100Q110 118 140 100V175Q140 185 130 185H90Q80 185 80 175Z" fill="${BLEU}" fill-opacity=".45" stroke="none"/><path d="M80 10V175Q80 185 90 185H130Q140 185 140 175V10"/><path d="M72 190H148"/>${g}<path d="M80 100Q110 118 140 100" stroke-width="3"/><path d="M144 109H160"/>` + tx(164, 113, 'ménisque', 'start'), 'Éprouvette graduée et ménisque'); };
+const pipette = () => svg(240, 250,
+  `<rect x="31" y="200" width="98" height="39" fill="${BLEU}" fill-opacity=".45" stroke="none"/><path d="M30 180V240H130V180"/><rect x="62" y="6" width="36" height="38" rx="14" fill="#f4a261" fill-opacity=".8"/><path d="M76 44V82M84 44V82"/><path d="M76 82C58 92 58 126 76 134M84 82C102 92 102 126 84 134"/><path d="M76 134V212L80 226L84 212V134"/><path d="M70 62H90" stroke="#d62828" stroke-width="3"/>` +
+  tx(106, 28, 'propipette', 'start') + tx(100, 66, 'trait de jauge', 'start') + tx(140, 220, 'bécher', 'start'), 'Pipette jaugée avec propipette');
+const teintes = () => { const t = [['0,10', .15], ['0,20', .3], ['0,40', .55], ['0,60', .8]]; let g = '';
+  const tube = (x, op, lab, big) => `<path d="M${x} 35H${x + 30}V100Q${x + 30} 112 ${x + 15} 112Q${x} 112 ${x} 100Z" fill="${BLEU}" fill-opacity="${op}" stroke="none"/><path d="M${x} 20V100Q${x} 112 ${x + 15} 112Q${x + 30} 112 ${x + 30} 100V20"/>` + tx(x + 15, 132, lab, 'middle', big ? 18 : 12);
+  t.forEach(([l, o], i) => g += tube(20 + i * 50, o, l)); g += tube(250, .42, '?', true);
+  return svg(320, 156, g + tx(110, 150, 'concentrations en g·L⁻¹', 'middle', 11), 'Échelle de teintes et solution de concentration inconnue'); };
+const dilution = () => svg(300, 172,
+  `<rect x="31" y="90" width="68" height="59" fill="${BLEU}" fill-opacity=".8" stroke="none"/><path d="M30 70V150H100V70"/><path d="M115 110H175M165 102L175 110L165 118"/><path d="M215 88V85C190 95 188 135 205 150H235C252 135 250 95 225 85V88Z" fill="${BLEU}" fill-opacity=".3" stroke="none"/><path d="M215 50V85C190 95 188 135 205 150H235C252 135 250 95 225 85V50"/><path d="M210 60H230" stroke="#d62828" stroke-width="3"/>` +
+  tx(65, 166, 'solution mère') + tx(145, 98, 'prélèvement') + tx(220, 166, 'solution fille'), 'Schéma d’une dilution : solution mère vers solution fille');
+const IMG = { fiole: () => fiole(''), fiole100: () => fiole('100,0 mL'), fiole250: () => fiole('250 mL'), menisque, pipette, teintes, dilution };
+const fig = q => q.img ? `<figure class="fig">${IMG[q.img]()}</figure>` : '';
+
+let Q = [], cur = 0, ID = {}, NOTE = 0;
+
+// ===== 1. Code d'accès =====
+function checkCode() {
+  const v = $('codeIn').value.trim().toUpperCase();
+  if (btoa(v) === CODE_B64) { show('ident'); } else { $('codeMsg').hidden = false; $('codeIn').select(); }
+}
+$('codeBtn').onclick = checkCode;
+$('codeIn').addEventListener('keydown', e => { if (e.key === 'Enter') checkCode(); });
+
+// ===== 2. Identité =====
+$('idBtn').onclick = () => {
+  const nom = $('nom').value.trim(), prenom = $('prenom').value.trim(), classe = $('classe').value;
+  if (!nom || !prenom || !classe) { $('idmsg').hidden = false; return; }
+  ID = { nom: nom.toUpperCase(), prenom, classe };
+  show('rulebox');
+};
+
+// ===== 3. Barème → début du test =====
+$('rulesBtn').onclick = () => {
+  Q = shuffle(BANK).slice(0, NB_QUESTIONS).map(([t, o, a, c, im]) => {
+    const opts = shuffle(o.map((txt, i) => ({ txt, ok: i === a })));
+    return { t, opts, rep: null, calc: !!c, img: im };
+  });
+  cur = 0; show('test'); render();
+};
+
+// ===== Lecture orale (synthèse vocale du navigateur) =====
+const TTS_OK = 'speechSynthesis' in window;
+function parle(t) {
+  return t.replace(/g·L⁻¹/g,'grammes par litre').replace(/mol·L⁻¹/g,'moles par litre').replace(/g·mol⁻¹/g,'grammes par mole').replace(/L·g⁻¹/g,'litres par gramme')
+    .replace(/°C/g,'degrés Celsius').replace(/(\d) mL/g,'$1 millilitres').replace(/(\d) g\b/g,'$1 grammes').replace(/\bmL\b/g,'millilitres')
+    .replace(/²/g,' deux').replace(/⁺/g,' plus').replace(/⁻/g,' moins').replace(/₂/g,' 2').replace(/₆/g,' 6').replace(/₁/g,' 1')
+    .replace(/\(s\)/g,' solide').replace(/\(aq\)/g,' aqueux').replace(/→/g,' donne ').replace(/×/g,' fois ').replace(/ \/ /g,' divisé par ').replace(/=/g,' égale ');
+}
+let ttsBtn = null, toastT = null;
+function toast(t) { const e = $('toast'); e.textContent = t; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => e.hidden = true, 6000); }
+function stopVoix() { if (TTS_OK) speechSynthesis.cancel(); if (ttsBtn) ttsBtn.classList.remove('on'); ttsBtn = null; }
+function voixFr() { try { const v = speechSynthesis.getVoices(); return v.find(x => /^fr[-_]FR/i.test(x.lang)) || v.find(x => /^fr/i.test(x.lang)) || null; } catch (e) { return null; } }
+if (TTS_OK) { try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); } catch (e) {} }
+function lire(btn, txt) {
+  if (!TTS_OK) { toast('Lecture à voix haute indisponible ici : ouvre le test directement dans Google Chrome, Edge ou Safari.'); return; }
+  const re = ttsBtn === btn; stopVoix(); if (re) return;
+  ttsBtn = btn; btn.classList.add('on');
+  setTimeout(() => {   // petit délai après cancel() : sinon Chrome ignore parfois la lecture
+    try {
+      const u = new SpeechSynthesisUtterance(parle(txt)); u.lang = 'fr-FR'; u.rate = 0.95;
+      const v = voixFr(); if (v) u.voice = v;
+      const fin = () => { if (ttsBtn === btn) { btn.classList.remove('on'); ttsBtn = null; } };
+      u.onend = fin;
+      u.onerror = e => { fin(); if (e && e.error && !/canceled|interrupted/.test(e.error)) toast('La lecture vocale est bloquée par ce navigateur ou cette page intégrée : ouvre le test directement dans Chrome, Edge ou Safari.'); };
+      speechSynthesis.resume(); speechSynthesis.speak(u);
+    } catch (e) { btn.classList.remove('on'); ttsBtn = null; toast('Lecture vocale impossible sur cet appareil.'); }
+  }, 120);
+}
+
+// ===== Calculatrice =====
+let expr = '', fresh = false;
+const KEYS = [['C','op'],['(',''],[')',''],['÷','op'],['7',''],['8',''],['9',''],['×','op'],['4',''],['5',''],['6',''],['−','op'],['1',''],['2',''],['3',''],['+','op'],['0',''],[',',''],['⌫',''],['=','eq']];
+$('ckeys').innerHTML = KEYS.map(([k, c]) => `<button type="button" class="${c}" data-k="${k}">${k}</button>`).join('');
+$('ckeys').onclick = e => { const k = e.target.dataset.k; if (k) cKey(k); };
+function cShow() { $('cdisp').textContent = expr || '0'; }
+function cKey(k) {
+  if (k === 'C') expr = '';
+  else if (k === '⌫') expr = expr.slice(0, -1);
+  else if (k === '=') {
+    const e = expr.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/,/g,'.');
+    try {
+      if (!/^[0-9+\-*/().\s]+$/.test(e)) throw 0;
+      const r = Function('"use strict";return (' + e + ')')();
+      expr = isFinite(r) ? String(parseFloat(r.toPrecision(10))).replace('.', ',') : 'Erreur';
+    } catch (x) { expr = 'Erreur'; }
+    fresh = true; cShow(); return;
+  } else {
+    if ((fresh && /[0-9,(]/.test(k)) || expr === 'Erreur') expr = '';
+    expr += k;
+  }
+  fresh = false; cShow();
+}
+function calcOpen(v) { $('calc').hidden = !v; document.body.classList.toggle('calc-open', v); }
+$('calcX').onclick = () => calcOpen(false);
+document.addEventListener('keydown', e => {
+  if ($('calc').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+  const m = { '*':'×', '/':'÷', '-':'−', '.':',', Enter:'=', Backspace:'⌫', Escape:'C' };
+  const k = m[e.key] || e.key;
+  if (/^[0-9+,()=C÷×−⌫]$/.test(k)) { e.preventDefault(); cKey(k); }
+});
+
+// ===== 4. Test : une question à la fois =====
+function render() {
+  stopVoix();
+  const q = Q[cur];
+  const ic = '🔊';
+  $('quiz').innerHTML = `<section class="q"><h2><span class="n">${String(cur + 1).padStart(2, '0')}</span><span class="txt">${esc(q.t)}</span>` +
+    (true ? `<button type="button" class="tts" id="qtts" title="Lire la question" aria-label="Lire la question">${ic}</button>` : '') +
+    (true ? `<button type="button" class="tts" id="qcalc" title="Calculatrice" aria-label="Ouvrir la calculatrice">🧮</button>` : '') + `</h2>` + fig(q) +
+    q.opts.map((o, j) => `<div class="optrow"><label class="opt"><input type="radio" name="q" value="${j}"${q.rep === j ? ' checked' : ''}>${String.fromCharCode(65 + j)} : ${esc(o.txt)}</label>` +
+      (true ? `<button type="button" class="tts sm" data-j="${j}" title="Lire la réponse" aria-label="Lire la réponse ${String.fromCharCode(65 + j)}">${ic}</button>` : '') + `</div>`).join('') + `</section>`;
+  $('quiz').querySelectorAll('input').forEach(r => r.onchange = () => { q.rep = +r.value; });
+  $('quiz').querySelectorAll('button[data-j]').forEach(bt => bt.onclick = () => lire(bt, String.fromCharCode(65 + +bt.dataset.j) + ' : ' + q.opts[+bt.dataset.j].txt));
+  if ($('qtts')) $('qtts').onclick = e => lire(e.currentTarget, q.t);
+  if ($('qcalc')) $('qcalc').onclick = () => calcOpen($('calc').hidden);
+  $('qbar').firstElementChild.style.width = (cur / Q.length * 100) + '%';
+  $('subtitle').textContent = `Question ${cur + 1} / ${Q.length}`;
+  const last = cur === Q.length - 1;
+  $('nextBtn').hidden = last; $('valBtn').hidden = !last;
+  window.scrollTo(0, 0);
+}
+$('nextBtn').onclick = () => { if (cur < Q.length - 1) { cur++; render(); } };
+$('valBtn').onclick = () => {
+  const vides = Q.filter(q => q.rep === null).length;
+  if (vides && !confirm(`${vides} question(s) sans réponse (0 point). Valider quand même le test ?`)) return;
+  finish();
+};
+
+// ===== 5. Résultats =====
+function finish() {
+  stopVoix(); calcOpen(false);
+  let pts = 0;
+  Q.forEach(q => { if (q.rep !== null) pts += q.opts[q.rep].ok ? 1 : -PENALTY; });
+  const note = Math.max(0, pts); NOTE = note;
+  show('end'); $('qbar').hidden = true;
+  $('subtitle').textContent = `${ID.prenom} ${ID.nom} · ${ID.classe}`;
+  $('score').innerHTML = `Note : ${fmt(note)} / ${Q.length}`;
+  $('recap').innerHTML = Q.map((q, i) => {
+    const bonne = q.opts.findIndex(o => o.ok);
+    const etat = q.rep === null ? '' : (q.rep === bonne ? 'ok' : 'ko');
+    const ta = q.rep === null ? '<span class="bad">Pas de réponse</span>' : `<span class="${etat === 'ok' ? 'good' : 'bad'}">${esc(q.opts[q.rep].txt)}</span>`;
+    return `<section class="q rec ${etat}"><h2><span class="n">${String(i + 1).padStart(2, '0')}</span><span>${esc(q.t)}</span></h2>` + fig(q) +
+      `<p>Ta réponse : ${ta}</p>` + (etat === 'ok' ? '' : `<p>Bonne réponse : <span class="good">${esc(q.opts[bonne].txt)}</span></p>`) + `</section>`;
+  }).join('');
+  window.scrollTo(0, 0);
+  if (ENDPOINT) envoyer();
+}
+// ===== Copie PDF (générée sans bibliothèque externe, fonctionne hors ligne) =====
+function pdfStr(t) {
+  return t.replace(/’/g,"'").replace(/[−–]/g,'-').replace(/→/g,'->').replace(/⁻¹/g,'^-1').replace(/⁺/g,'^+').replace(/⁻/g,'^-')
+    .replace(/₁/g,'1').replace(/₂/g,'2').replace(/₆/g,'6').replace(/[^\x00-\xFF]/g,'?').replace(/([()\\])/g,'\\$1');
+}
+function buildPdf(items) {
+  const pages = []; let c = '', y = 800;
+  const brk = () => { pages.push(c); c = ''; y = 800; };
+  items.forEach(it => {
+    const sz = it.size || 10, lh = sz * 1.35, max = Math.floor(515 / (0.54 * sz)), lines = [];
+    let cur = '';
+    it.t.split(' ').forEach(w => { if ((cur + ' ' + w).trim().length > max) { lines.push(cur); cur = w; } else cur = (cur + ' ' + w).trim(); });
+    lines.push(cur);
+    lines.forEach(l => { if (y - lh < 50) brk(); y -= lh; c += `BT /F${it.b ? 2 : 1} ${sz} Tf 40 ${y.toFixed(1)} Td (${pdfStr(l)}) Tj ET\n`; });
+    y -= it.gap || 0;
+  });
+  pages.push(c);
+  const obj = [null, '<</Type/Catalog/Pages 2 0 R>>', `<</Type/Pages/Kids [${pages.map((_, i) => (5 + 2 * i) + ' 0 R').join(' ')}]/Count ${pages.length}>>`,
+    '<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>', '<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>'];
+  pages.forEach((p, i) => {
+    obj[5 + 2 * i] = `<</Type/Page/Parent 2 0 R/MediaBox [0 0 595 842]/Resources<</Font<</F1 3 0 R/F2 4 0 R>>>>/Contents ${6 + 2 * i} 0 R>>`;
+    obj[6 + 2 * i] = `<</Length ${p.length}>>\nstream\n${p}endstream`;
+  });
+  let out = '%PDF-1.4\n', off = [];
+  for (let i = 1; i < obj.length; i++) { off[i] = out.length; out += `${i} 0 obj\n${obj[i]}\nendobj\n`; }
+  const xr = out.length;
+  out += `xref\n0 ${obj.length}\n0000000000 65535 f \n` + off.slice(1).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('') +
+    `trailer\n<</Size ${obj.length}/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`;
+  const u = new Uint8Array(out.length); for (let i = 0; i < out.length; i++) u[i] = out.charCodeAt(i) & 255;
+  return u;
+}
+function makeItems() {
+  const it = [{ t: 'TEST - Solutions aqueuses (fblainprof)', size: 16, b: true, gap: 6 },
+    { t: `${ID.prenom} ${ID.nom} - ${ID.classe}`, size: 12, b: true },
+    { t: 'Date : ' + new Date().toLocaleString('fr-FR'), size: 10, gap: 6 },
+    { t: `Note : ${fmt(NOTE)} / ${Q.length}   (bareme : +1 / -${fmt(PENALTY)} / 0)`, size: 13, b: true, gap: 12 }];
+  Q.forEach((q, i) => {
+    const bonne = q.opts.findIndex(o => o.ok);
+    it.push({ t: `${i + 1}. ${q.t}`, size: 10.5, b: true });
+    q.opts.forEach((o, j) => it.push({ t: `    ${String.fromCharCode(65 + j)} : ${o.txt}`, size: 10 }));
+    it.push({ t: q.rep === null ? 'Ta reponse : (aucune)  ->  0 point' : `Ta reponse : ${String.fromCharCode(65 + q.rep)}  ->  ${q.opts[q.rep].ok ? 'CORRECT (+1)' : 'FAUX (-' + fmt(PENALTY) + ')'}`, size: 10, b: true });
+    if (q.rep !== bonne) it.push({ t: `Bonne reponse : ${String.fromCharCode(65 + bonne)} : ${q.opts[bonne].txt}`, size: 10, b: true });
+    it[it.length - 1].gap = 10;
+  });
+  return it;
+}
+function getPdf() {
+  const nom = `Test_Solutions_${ID.nom}_${ID.prenom}.pdf`.replace(/[^\w.-]+/g, '_');
+  return { nom, bytes: buildPdf(makeItems()) };
+}
+function telecharger(f) {
+  const url = URL.createObjectURL(new Blob([f.bytes], { type: 'application/pdf' }));
+  const a = document.createElement('a'); a.href = url; a.download = f.nom; document.body.appendChild(a); a.click(); a.remove();
+  const l = $('pdfLink'); l.href = url; l.download = f.nom; l.target = '_blank'; l.hidden = false;
+}
+function b64(u8) { let r = ''; for (let i = 0; i < u8.length; i += 8192) r += String.fromCharCode.apply(null, u8.subarray(i, i + 8192)); return btoa(r); }
+function etat(t, ok) { const m = $('sendMsg'); m.textContent = t; m.hidden = false; m.style.background = ok ? 'var(--okbg)' : 'var(--kobg)'; m.style.color = ok ? 'var(--ok)' : 'var(--ko)'; }
+const SUJET = () => `Test solutions aqueuses - ${ID.nom} ${ID.prenom} (${ID.classe}) - ${fmt(NOTE)}/${Q.length}`;
+async function envoyer() {
+  let f;
+  try { f = getPdf(); } catch (e) { etat('Impossible de générer le PDF.', false); return; }
+  // 1) Envoi automatique (si un service est configuré)
+  if (ENDPOINT) {
+    etat('Envoi de la copie à ' + MAIL + '…', true);
+    try {
+      await fetch(ENDPOINT, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ to: MAIL, sujet: SUJET(), corps: `${ID.prenom} ${ID.nom} - ${ID.classe}\nNote : ${fmt(NOTE)} / ${Q.length}`, nom: f.nom, pdf: b64(f.bytes) }) });
+      etat('✅ Copie envoyée à ' + MAIL + '.', true); return;
+    } catch (e) { etat('Envoi automatique impossible (pas de connexion ?). Utilise l’envoi manuel ci-dessous.', false); }
+  }
+  // 2) Partage depuis le téléphone / la tablette (pièce jointe prête)
+  try {
+    const file = new File([f.bytes], f.nom, { type: 'application/pdf' });
+    const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
+    if (mobile && navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: SUJET(), text: 'Copie à envoyer à ' + MAIL });
+      etat('Choisis ta messagerie et envoie la copie à ' + MAIL + '.', true); return;
+    }
+  } catch (e) { if (e && e.name === 'AbortError') { etat('Envoi annulé : clique de nouveau sur le bouton pour envoyer ta copie à ' + MAIL + '.', false); return; } }
+  // 3) Ordinateur : PDF téléchargé + e-mail pré-rempli à compléter avec la pièce jointe
+  telecharger(f);
+  etat('PDF téléchargé. Ton e-mail va s’ouvrir : joins le PDF et envoie-le à ' + MAIL + '.', true);
+  setTimeout(() => { location.href = `mailto:${MAIL}?subject=${encodeURIComponent(SUJET())}&body=${encodeURIComponent('Bonjour,\n\nVoici ma copie (PDF en pièce jointe).\n\n' + ID.prenom + ' ' + ID.nom + ' - ' + ID.classe)}`; }, 600);
+}
+$('sendBtn').onclick = envoyer;
+$('pdfBtn').onclick = () => { try { telecharger(getPdf()); toast('PDF prêt. S’il ne se télécharge pas, clique sur le lien « Ouvrir le PDF » sous les boutons.'); } catch (e) { toast('Impossible de générer le PDF ici : utilise « Copier le compte rendu » ou « Imprimer ».'); } };
+$('cpBtn').onclick = async () => {
+  const txt = makeItems().map(i => i.t).join('\n');
+  try { await navigator.clipboard.writeText(txt); }
+  catch (e) { const t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (x) {} t.remove(); }
+  toast('Compte rendu copié : colle-le dans un e-mail ou un document.');
+};
+$('prtBtn').onclick = () => { try { window.print(); } catch (e) { toast('Impression bloquée ici : utilise « Générer ma copie en PDF ».'); } };
+</script>
+</body>
+</html>
